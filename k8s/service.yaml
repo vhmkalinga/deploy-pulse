@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: deploy-pulse
+spec:
+  selector: {app: deploy-pulse}
+  ports:
+    - {name: http, port: 80, targetPort: http}

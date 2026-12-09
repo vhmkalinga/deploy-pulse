@@ -1,0 +1,11 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deploy-pulse
+spec:
+  podSelector:
+    matchLabels: {app: deploy-pulse}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - ports: [{port: 3000, protocol: TCP}]
+  egress: [] # The service never makes outbound connections.
