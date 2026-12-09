@@ -1,0 +1,13 @@
+{
+  "name": "deploy-pulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-hosted deployment tracker that reports DORA delivery metrics",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-lines=90 --test-coverage-branches=85",
+    "smoke": "node scripts/smoke.js"
+  }
+}
