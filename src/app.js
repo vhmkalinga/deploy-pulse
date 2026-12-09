@@ -9,7 +9,7 @@ import { parseDays, parseDeployment, parseService } from './validation.js';
 const DAY_MS = 86_400_000;
 const MAX_BODY_BYTES = 16 * 1024;
 const SECURITY_HEADERS = {
-  'content-security-policy': "default-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+  'content-security-policy': "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'",
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'no-referrer',
   'cache-control': 'no-store',
@@ -102,7 +102,8 @@ export function createApp({ store, token, log = () => {}, now = Date.now }) {
   return createServer(async (req, res) => {
     const started = performance.now();
     const [path, search = ''] = req.url.split('?', 2);
-    const key = `${req.method} ${path}`;
+    // HEAD is answered like GET, without the body, so load balancers and curl -I work.
+    const key = `${req.method === 'HEAD' ? 'GET' : req.method} ${path}`;
     const handler = routes.get(key);
 
     let result;
@@ -116,7 +117,7 @@ export function createApp({ store, token, log = () => {}, now = Date.now }) {
     }
 
     res.writeHead(result.status, { ...SECURITY_HEADERS, 'content-type': result.type });
-    res.end(result.body);
+    res.end(req.method === 'HEAD' ? undefined : result.body);
 
     // Unknown paths share one label so scanners cannot inflate metric cardinality.
     const [method, route] = handler ? [req.method, path] : ['other', 'unmatched'];

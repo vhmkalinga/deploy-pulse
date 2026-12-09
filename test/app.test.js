@@ -80,6 +80,20 @@ test('serves the dashboard with security headers', async () => {
   }
 });
 
+test('allows the inline favicon and nothing else from data: URLs', async () => {
+  const policy = (await get('/')).headers.get('content-security-policy');
+  assert.match(policy, /img-src 'self' data:;/);
+  assert.doesNotMatch(policy, /script-src|default-src[^;]*data:/);
+});
+
+test('answers HEAD like GET without a body', async () => {
+  const response = await fetch(`${base}/healthz`, { method: 'HEAD' });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-type'), 'application/json');
+  assert.equal(await response.text(), '');
+  assert.equal((await fetch(`${base}/nope`, { method: 'HEAD' })).status, 404);
+});
+
 test('readiness follows the database and liveness does not', async () => {
   assert.equal((await get('/readyz')).status, 200);
   store.close();
