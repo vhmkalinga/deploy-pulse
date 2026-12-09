@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    environment:
+      API_TOKEN: ${API_TOKEN:?Set API_TOKEN to at least 16 characters}
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: ["data:/data"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  data:
